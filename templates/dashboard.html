@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>상권 분석 대시보드</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <h1>종로구 상권 분석 대시보드</h1>
+        
+        <form id="analysis-form" class="form-grid">
+            
+            <div class="form-group full-width" id="step1">
+                <label>1. 음식점 대분류</label>
+                <div class="category-selector">
+                    <input type="radio" id="cat-general" name="category" value="general" required><label for="cat-general">일반음식점</label>
+                    <input type="radio" id="cat-service" name="category" value="service" required><label for="cat-service">휴게음식점</label>
+                    <input type="radio" id="cat-all" name="category" value="all" required><label for="cat-all">전체</label>
+                </div>
+            </div>
+
+            <div class="form-group full-width" id="step2">
+                <label for="biz-type-select">2. 상세 업태</label>
+                <select name="biz_type" id="biz-type-select" required disabled>
+                    <option value="">-- 대분류를 먼저 선택하세요 --</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="step3">
+                <label for="year-select">3. 기준 연도</label>
+                <select name="year" id="year-select" required>
+                    <option value="">-- 연도를 선택하세요 --</option>
+                    {% for year in years %}
+                    <option value="{{ year }}">{{ year }}년</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group" id="step4">
+                <label>4. 주요 고객층 (중복 선택 가능)</label>
+                <div class="audience-filter">
+                    <div class="gender-filter">
+                        <input type="radio" id="gender-all" name="gender" value="all" checked><label for="gender-all">전체</label>
+                        <input type="radio" id="gender-m" name="gender" value="M"><label for="gender-m">남성</label>
+                        <input type="radio" id="gender-f" name="gender" value="F"><label for="gender-f">여성</label>
+                    </div>
+                    <div class="age-filter">
+                        <input type="checkbox" id="age-0" name="age_group" value="0-4"><label for="age-0">0-4세</label>
+                        <input type="checkbox" id="age-5" name="age_group" value="5-9"><label for="age-5">5-9세</label>
+                        <input type="checkbox" id="age-10" name="age_group" value="10-14"><label for="age-10">10-14세</label>
+                        <input type="checkbox" id="age-15" name="age_group" value="15-19"><label for="age-15">15-19세</label>
+                        <input type="checkbox" id="age-20" name="age_group" value="20-24"><label for="age-20">20-24세</label>
+                        <input type="checkbox" id="age-25" name="age_group" value="25-29"><label for="age-25">25-29세</label>
+                        <input type="checkbox" id="age-30" name="age_group" value="30-34"><label for="age-30">30-34세</label>
+                        <input type="checkbox" id="age-35" name="age_group" value="35-39"><label for="age-35">35-39세</label>
+                        <input type="checkbox" id="age-40" name="age_group" value="40-44"><label for="age-40">40-44세</label>
+                        <input type="checkbox" id="age-45" name="age_group" value="45-49"><label for="age-45">45-49세</label>
+                        <input type="checkbox" id="age-50" name="age_group" value="50-54"><label for="age-50">50-54세</label>
+                        <input type="checkbox" id="age-55" name="age_group" value="55-59"><label for="age-55">55-59세</label>
+                        <input type="checkbox" id="age-60" name="age_group" value="60-64"><label for="age-60">60-64세</label>
+                        <input type="checkbox" id="age-65" name="age_group" value="65-69"><label for="age-65">65-69세</label>
+                        <input type="checkbox" id="age-70" name="age_group" value="70-74"><label for="age-70">70-74세</label>
+                        <input type="checkbox" id="age-75" name="age_group" value="75-79"><label for="age-75">75-79세</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group full-width" id="step5">
+                <label>5. 분석 우선순위</label>
+                <div class="category-selector">
+                    <input type="radio" id="budget-balanced" name="budget" value="balanced" required checked><label for="budget-balanced">⚖️ 균형</label>
+                    <input type="radio" id="budget-value" name="budget" value="value"><label for="budget-value">💸 가성비 (임대료)</label>
+                    <input type="radio" id="budget-traffic" name="budget" value="traffic"><label for="budget-traffic">🚶‍♀️ 유동인구</label>
+                </div>
+            </div>
+            
+            <button type="submit" class="full-width">최적 입지 분석하기 →</button>
+        </form>
+
+        <div id="result-container"></div>
+        <div id="query-container"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const categoryRadios = document.querySelectorAll('input[name="category"]');
+            const bizTypeSelect = document.getElementById('biz-type-select');
+            
+            categoryRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const category = this.value;
+                    bizTypeSelect.innerHTML = '<option value="">-- 업태 불러오는 중... --</option>';
+                    bizTypeSelect.disabled = true;
+
+                    fetch(`/api/types/${category}`)
+                        .then(response => {
+                            if (!response.ok) { throw new Error(`서버 응답 오류: ${response.statusText}`); }
+                            return response.json();
+                        })
+                        .then(data => {
+                            bizTypeSelect.innerHTML = '<option value="">-- 상세 업태 선택 --</option>';
+                            if (data.error) {
+                                alert('오류: ' + data.error);
+                                return;
+                            }
+                            data.forEach(typeName => {
+                                const option = document.createElement('option');
+                                option.value = typeName;
+                                option.textContent = typeName;
+                                bizTypeSelect.appendChild(option);
+                            });
+                            bizTypeSelect.disabled = false;
+                        })
+                        .catch(error => {
+                            console.error('Fetch Error:', error);
+                            bizTypeSelect.innerHTML = '<option value="">-- 업태 로딩 실패 --</option>';
+                        });
+                });
+            });
+
+            document.getElementById('analysis-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const formData = new FormData(this);
+                // 체크된 연령대 목록을 배열로 가져옴
+                const checkedAgeGroups = Array.from(document.querySelectorAll('input[name="age_group"]:checked')).map(cb => cb.value);
+
+                const payload = {
+                    category: formData.get('category'),
+                    biz_type: formData.get('biz_type'),
+                    year: formData.get('year'),
+                    gender: formData.get('gender'),
+                    age_groups: checkedAgeGroups, // 연령대 배열을 payload에 추가
+                    budget: formData.get('budget')
+                };
+
+                const resultContainer = document.getElementById('result-container');
+                const queryContainer = document.getElementById('query-container');
+
+                if (!payload.category || !payload.biz_type || !payload.year) {
+                    alert('음식점 종류, 상세 업태, 기준 연도는 반드시 선택해야 합니다.');
+                    return;
+                }
+
+                resultContainer.innerHTML = '<p class="loading">최적 상권을 분석 중입니다...</p>';
+                queryContainer.innerHTML = '';
+                
+                fetch('/api/analysis', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.executed_query) {
+                        queryContainer.innerHTML = `
+                            <div class="query-display-box">
+                                <h3>실행된 SQL 쿼리</h3>
+                                <pre><code>${data.executed_query}</code></pre>
+                            </div>
+                        `;
+                    }
+
+                    if (data.error) {
+                        resultContainer.innerHTML = `<p class="error">오류: ${data.error}</p>`;
+                        return;
+                    }
+                    
+                    const recommendations = data.recommendations;
+                    if (!recommendations || recommendations.length === 0) {
+                        resultContainer.innerHTML = `<p class="error">조건에 맞는 추천 지역을 찾을 수 없습니다.</p>`;
+                        return;
+                    }
+
+                    let resultHtml = `<h2>"${payload.biz_type}" (${payload.year}년 기준) 추천 상권 TOP ${recommendations.length}</h2><div class="results-list">`;
+                    recommendations.forEach(rec => {
+                        resultHtml += `
+                            <div class="result-card">
+                                <div class="rank">🏆 ${rec.rank}위</div>
+                                <h3>${rec.name}</h3>
+                                <ul>
+                                    <li>✅ <strong>타겟 유동인구:</strong> ${rec.target_population} 명</li>
+                                    <li>✅ <strong>평균 임대료:</strong> ${rec.avg_rental} 원/㎡</li>
+                                    <li>✅ <strong>경쟁 가게 수:</strong> ${rec.biz_count} 개</li>
+                                </ul>
+                            </div>
+                        `;
+                    });
+                    resultHtml += '</div>';
+                    resultContainer.innerHTML = resultHtml;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>SQL 놀이터</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍💻</text></svg>">
+</head>
+<body>
+    <div class="container playground-container">
+        <h1>Playground</h1>
+        <p>데이터베이스에 직접 SQL 쿼리를 실행하고 결과를 확인해보세요. (보안을 위해 SELECT 문만 허용됩니다)</p>
+
+        <form action="/playground" method="POST" class="sql-form">
+            <textarea name="sql_query" placeholder="예시: SELECT * FROM REGION WHERE REGION_ID = 80;">{{ sql_query }}</textarea>
+            <button type="submit">실행</button>
+        </form>
+
+        <div class="result-section">
+            <h2>쿼리 실행 결과</h2>
+            
+            {% if results.error %}
+                <div class="error-message">
+                    <strong>오류 발생:</strong><br>
+                    {{ results.error }}
+                </div>
+            {% elif results.rows %}
+                <div class="table-container">
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                {% for header in results.headers %}
+                                    <th>{{ header }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in results.rows %}
+                            <tr>
+                                {% for cell in row %}
+                                    <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="row-count">총 {{ results.rows|length }}개의 행이 반환되었습니다.</p>
+            {% elif request.method == 'POST' %}
+                 <p class="no-results">쿼리가 성공적으로 실행되었지만, 반환된 데이터가 없습니다.</p>
+            {% endif %}
+        </div>
+        <div class="back-link">
+            <a href="/">← 시작 페이지로 돌아가기</a>
+        </div>
+    </div>
+</body>
+</html>

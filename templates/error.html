@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오류 발생</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fff8f8;
+            color: #d9534f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .error-container {
+            background-color: #f2dede;
+            border: 1px solid #d9534f;
+            border-radius: 8px;
+            padding: 40px;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        p {
+            font-size: 1.2em;
+            line-height: 1.6;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <h1>❌ 오류가 발생했습니다 ❌</h1>
+        <p>죄송합니다. 요청을 처리하는 중 문제가 발생했습니다.</p>
+        <br>
+        <p><strong>오류 메시지:</strong></p>
+        <p>{{ error_message }}</p>
+    </div>
+</body>
+</html>

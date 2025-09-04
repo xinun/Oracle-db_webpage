@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>종로구 상권 분석</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+</head>
+<body>
+    <div class="container welcome">
+        <h1>종로구 상권 분석 플랫폼</h1>
+        <p>어떤 방식으로 상권을 분석하시겠어요?</p>
+        <div class="flow-selector">
+            <a href="/dashboard" class="flow-card">
+                <h2>📊 상세 분석 대시보드</h2>
+                <p>다양한 필터를 조합하여 직접 상권 정보를 분석합니다.</p>
+            </a>
+            <a href="/playground" class="flow-card">
+                <h2>👨‍💻 SQL 놀이터</h2>
+                <p>데이터베이스에 직접 SQL 쿼리를 실행하여 자유롭게 데이터를 탐색합니다.</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
